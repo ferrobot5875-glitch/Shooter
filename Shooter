@@ -1,0 +1,63 @@
+# Variables for player and gun state
+variable player_x, player_y, player_dir, weapon_type, velocity_y
+
+# A list to handle "cloned" bullets
+list dummy_x, dummy_y
+
+on flag:
+    set player_x to 0
+    set player_y to 0
+    set player_dir to 90
+    set weapon_type to "ar"
+    broadcast "setup_dummies"
+    forever:
+        player_controls()
+        apply_gravity()
+        check_input_console()
+
+def player_controls():
+    if key_pressed("w"):
+        # Move forward based on direction
+        move_player(5)
+    if key_pressed("s"):
+        move_player(-5)
+    if key_pressed("a"):
+        change player_dir by -5
+    if key_pressed("d"):
+        change player_dir by 5
+    if key_pressed("space") and player_y == 0:
+        set velocity_y to 15
+
+def apply_gravity():
+    change player_y by velocity_y
+    if player_y > 0:
+        change velocity_y by -1
+    else:
+        set player_y to 0
+        set velocity_y to 0
+
+def check_input_console():
+    # Mimics your 'input' listener
+    if key_pressed("enter"):
+        ask "Type weapon: ar, sniper, shotgun" and wait
+        set weapon_type to answer
+        if weapon_type == "ar":
+            set_size 100%
+        elif weapon_type == "sniper":
+            set_size 150% # Long look
+        elif weapon_type == "shotgun":
+            set_size 70%  # Short/wide look
+
+on mousedown:
+    # Shooting logic
+    create_clone_of "Bullet"
+
+# Bullet Sprite Script
+sprite Bullet:
+    on clone_start:
+        goto_sprite "Player"
+        point_in_direction player_dir
+        repeat 50:
+            move 12 steps
+            check_hit_dummy()
+        delete_this_clone()
